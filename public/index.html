@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Equity Research Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f6f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: #00843D;
+      padding: 24px 28px;
+      color: #fff;
+    }
+
+    .card-header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .card-header p {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .card-body {
+      padding: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #00843D;
+      box-shadow: 0 0 0 3px rgba(0,132,61,0.12);
+    }
+
+    .upload-area {
+      margin-top: 20px;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .upload-area:hover, .upload-area.dragover {
+      border-color: #00843D;
+      background: #f0faf4;
+    }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .upload-text {
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .upload-text strong {
+      color: #00843D;
+    }
+
+    .file-info {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #f0faf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-info.hidden { display: none; }
+
+    .formats {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 13px;
+      background: #00843D;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #006b31;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #00843D;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Status messages */
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .status.visible { display: block; }
+    .status.success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+    .status.error   { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+    /* Generate another button */
+    .btn-secondary {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      background: #fff;
+      color: #00843D;
+      border: 1.5px solid #00843D;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover { background: #f0faf4; }
+    .btn-secondary.visible { display: block; }
+
+    .divider {
+      height: 1px;
+      background: #f3f4f6;
+      margin: 20px 0;
+    }
+
+    .footer {
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 0 28px 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <h1>Equity Research Report Generator</h1>
+    <p>Upload a financial document and get a Geojit-style PDF report</p>
+  </div>
+
+  <div class="card-body">
+    <div>
+      <label for="company">Company Name</label>
+      <input type="text" id="company" placeholder="e.g. ICICI Bank, Eternal Ltd." autocomplete="off" />
+    </div>
+
+    <div style="margin-top: 20px;">
+      <label>Source Document</label>
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="fileInput" accept=".pdf,.txt,.csv" />
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">
+          <strong>Click to upload</strong> or drag and drop
+        </div>
+        <div class="formats">Supports PDF · TXT · CSV · up to 50MB</div>
+      </div>
+
+      <div class="file-info hidden" id="fileInfo">
+        <span>📎</span>
+        <span id="fileName">—</span>
+      </div>
+    </div>
+
+    <button class="btn" id="generateBtn" disabled>Generate Report</button>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">Starting…</div>
+    </div>
+
+    <div class="status" id="statusMsg"></div>
+
+    <button class="btn-secondary" id="resetBtn">Generate Another Report</button>
+  </div>
+
+  <div class="divider"></div>
+  <div class="footer">
+    AI-powered extraction · Output is indicative only · Always verify against source
+  </div>
+</div>
+
+<script>
+  const companyInput = document.getElementById("company");
+  const fileInput    = document.getElementById("fileInput");
+  const uploadArea   = document.getElementById("uploadArea");
+  const fileInfo     = document.getElementById("fileInfo");
+  const fileName     = document.getElementById("fileName");
+  const generateBtn  = document.getElementById("generateBtn");
+  const progressWrap = document.getElementById("progressWrap");
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel= document.getElementById("progressLabel");
+  const statusMsg    = document.getElementById("statusMsg");
+  const resetBtn     = document.getElementById("resetBtn");
+
+  // ── State ──────────────────────────────────────────────
+  let selectedFile = null;
+
+  // ── Enable/disable generate button ────────────────────
+  function checkReady() {
+    generateBtn.disabled = !(companyInput.value.trim() && selectedFile);
+  }
+
+  companyInput.addEventListener("input", checkReady);
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) {
+      selectedFile = fileInput.files[0];
+      fileName.textContent = `${selectedFile.name} (${(selectedFile.size / 1024).toFixed(0)} KB)`;
+      fileInfo.classList.remove("hidden");
+    }
+    checkReady();
+  });
+
+  // Drag and drop
+  uploadArea.addEventListener("dragover", e => { e.preventDefault(); uploadArea.classList.add("dragover"); });
+  uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("dragover"));
+  uploadArea.addEventListener("drop", e => {
+    e.preventDefault();
+    uploadArea.classList.remove("dragover");
+    const f = e.dataTransfer.files[0];
+    if (f) {
+      selectedFile = f;
+      // Manually assign to file input so FormData picks it up
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      fileInput.files = dt.files;
+      fileName.textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+      fileInfo.classList.remove("hidden");
+      checkReady();
+    }
+  });
+
+  // ── Progress simulation ────────────────────────────────
+  const STEPS = [
+    { pct: 10, label: "Extracting text from document…" },
+    { pct: 28, label: "Discovering document schema…"   },
+    { pct: 50, label: "Extracting financial data with AI…" },
+    { pct: 72, label: "Generating charts…"             },
+    { pct: 88, label: "Building PDF report…"           },
+    { pct: 96, label: "Finalising…"                    },
+  ];
+
+  let stepIndex   = 0;
+  let progressTimer = null;
+
+  function startProgress() {
+    stepIndex = 0;
+    progressWrap.classList.add("visible");
+    progressFill.style.width = "0%";
+    progressLabel.textContent = "Starting…";
+
+    function advance() {
+      if (stepIndex >= STEPS.length) return;
+      const { pct, label } = STEPS[stepIndex++];
+      progressFill.style.width = pct + "%";
+      progressLabel.textContent = label;
+      // Space steps roughly over ~60s total (AI extraction is slow)
+      const delays = [800, 2000, 8000, 3000, 4000, 2000];
+      progressTimer = setTimeout(advance, delays[stepIndex - 1] ?? 2000);
+    }
+    advance();
+  }
+
+  function stopProgress(success) {
+    clearTimeout(progressTimer);
+    progressFill.style.width = success ? "100%" : "0%";
+    progressLabel.textContent = success ? "Done!" : "";
+    if (!success) progressWrap.classList.remove("visible");
+  }
+
+  // ── Generate ───────────────────────────────────────────
+  generateBtn.addEventListener("click", async () => {
+    const company = companyInput.value.trim();
+    if (!company || !selectedFile) return;
+
+    // Lock UI
+    generateBtn.disabled = true;
+    generateBtn.textContent = "Generating…";
+    statusMsg.className = "status";
+    statusMsg.textContent = "";
+    resetBtn.classList.remove("visible");
+    startProgress();
+
+    const formData = new FormData();
+    formData.append("company", company);
+    formData.append("file", selectedFile);
+
+    try {
+      const response = await fetch("http://localhost:3001/generate", {
+        method: "POST",
+        body: formData,
+        // No Content-Type header — browser sets it with boundary for multipart
+      });
+
+      if (!response.ok) {
+        let errMsg = `Server error ${response.status}`;
+        try {
+          const body = await response.json();
+          errMsg = body.error || errMsg;
+          if (body.details) errMsg += ` — ${body.details}`;
+        } catch {}
+        throw new Error(errMsg);
+      }
+
+      // Download the PDF blob
+      const blob = await response.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `${company.replace(/\s+/g, "_")}_Research.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      // Revoke after a tick so the download starts cleanly
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      stopProgress(true);
+      showStatus("success", `✓ Report for <strong>${company}</strong> downloaded successfully.`);
+      resetBtn.classList.add("visible");
+
+    } catch (err) {
+      stopProgress(false);
+      showStatus("error", `✗ ${err.message}`);
+      // Re-enable so user can retry without refreshing
+      generateBtn.disabled = false;
+      generateBtn.textContent = "Retry Generation";
+    }
+  });
+
+  // ── Reset for a new report ─────────────────────────────
+  resetBtn.addEventListener("click", resetForm);
+
+  function resetForm() {
+    // Fully reset all state — this is what was missing before
+    selectedFile = null;
+    companyInput.value = "";
+    fileInput.value = "";            // ← clears the file input
+    fileName.textContent = "—";
+    fileInfo.classList.add("hidden");
+    generateBtn.disabled = true;
+    generateBtn.textContent = "Generate Report";
+    progressWrap.classList.remove("visible");
+    progressFill.style.width = "0%";
+    statusMsg.className = "status";
+    statusMsg.textContent = "";
+    resetBtn.classList.remove("visible");
+    companyInput.focus();
+  }
+
+  function showStatus(type, html) {
+    statusMsg.className = `status ${type} visible`;
+    statusMsg.innerHTML = html;
+  }
+</script>
+
+</body>
+</html>
